@@ -1,0 +1,10 @@
+{
+  "input": "mix",
+  "output": "stems",
+  "sampleRate": 44100,
+  "segmentSamples": 343980,
+  "overlap": 0.25,
+  "stems": ["drums", "bass", "other", "vocals"],
+  "vocalIndex": 3,
+  "_note": "segmentSamples = tool/export_demucs_onnx.py chiqargan aniq uzunlik bilan mos kelishi shart."
+}

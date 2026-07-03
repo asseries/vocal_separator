@@ -1,0 +1,12 @@
+{
+  "input": "input",
+  "output": "output",
+  "nFft": 6144,
+  "hop": 1024,
+  "dimF": 3072,
+  "dimT": 256,
+  "compensate": 1.022,
+  "primaryStem": "Instrumental",
+  "sampleRate": 44100,
+  "_model": "UVR-MDX-NET-Inst_HQ_3 (TRvlvr/model_repo). Parametrlar UVR model_data.json hash 55657dd70583b0fedfba5f67df11d711 dan."
+}
