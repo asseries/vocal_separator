@@ -1,101 +1,72 @@
 # Vocal Separator
 
-Offline, tekin mobil ilova: qo'shiqni **vokal** va **musiqa (instrumental)** ga
-ajratadi, ikkalasini bir vaqtda o'ynatadi va har birining ovozini alohida
-fader bilan boshqaradi. Tanlangan miksni (masalan, vokal 10%) faylga saqlash
-mumkin. Hamma narsa qurilma ichida — internet kerak emas.
+**Offline-first Flutter audio workstation for separating vocals and instrumentals, previewing stems, and creating AI-assisted covers.**
 
-## Imkoniyatlar
+Import a song, separate or prepare its vocal and instrumental parts, mix them with independent controls, and export your result. The project includes mobile and desktop targets; available models and features depend on the platform and model files you install.
 
-- 🎵 Qo'shiq import qilish (mp3 / m4a / flac / wav / ogg)
-- 🤖 Uchta ajratish modeli (engine) — tanlanadigan:
-  - **Tez (DSP)** — modelsiz, darhol, sifat past
-  - **MDX-Net** — AI (UVR), offline, sifat yuqori — *tavsiya*
-  - **Demucs (htdemucs)** — eng yuqori sifat, og'ir
-- 🏷️ Har bir loyihada qaysi model bilan ajratilgani — rangli **badge**
-- 🎚️ Ikki line'li pleyer: vokal va musiqa uchun alohida ovoz faderlari
-  (sinxron o'ynatish — `flutter_soloud` voice group)
-- 💾 Joriy miksni MP3 yoki WAV ga eksport qilish
-- 📴 To'liq offline, tekin, ochiq kutubxonalar
+## Screenshots
 
-## Arxitektura
+### Vocal Studio home
+![Vocal Studio home screen](screenshots/home.png)
 
-```
-lib/
-├── main.dart                       Ilova kirish nuqtasi + tema
-├── models/
-│   └── project.dart                Loyiha modeli (status, yo'llar, progress)
-├── services/
-│   ├── app_controller.dart         Markaziy holat: import → ajratish → saqlash
-│   ├── audio_buffer.dart           Planar float audio buffer
-│   ├── audio_io.dart               FFmpeg dekod (→PCM) va MP3 eksport
-│   ├── wav_io.dart                 WAV o'qish/yozish (16-bit, 24-bit, f32)
-│   ├── separation_service.dart     Demucs ONNX: segmentlash + overlap-add
-│   ├── stem_player.dart            Ikki stemni sinxron o'ynatish + faderlar
-│   ├── mixer.dart                  Gain'lar bilan miks va eksport (isolate)
-│   └── storage_service.dart        Loyiha/eksport fayllarini saqlash
-├── screens/
-│   ├── home_screen.dart            Loyihalar ro'yxati, import, progress
-│   └── player_screen.dart          Faderlar, seek, play/pause, saqlash
-└── widgets/
-    └── volume_fader.dart           Vertikal ovoz fader'i
-```
+### Vocal separation studio
+![Vocal separation models and project list](screenshots/separator-studio.png)
 
-### Ajratish strategiyasi
+### AI Music Studio
+![AI Music Studio generation workflow](screenshots/ai-music-studio.png)
 
-Demucs `--two-stems=vocals` bilan bir xil: faqat **vocal** stemini hisoblaymiz,
-so'ng `instrumental = original − vocal`. Bu vokal + musiqa = asl qo'shiq
-ekanini kafolatlaydi va xotirani tejaydi. Normalizatsiya modelning ichida
-(htdemucs forward) bo'lgani uchun Dart tomonida faqat segmentlash va
-uchburchak oyna bilan overlap-add bajariladi.
+### Diagnostics
+![Diagnostics log list](screenshots/diagnostics.png)
 
-## Ishga tushirish
+## Features
 
-### Mobil (Android / iOS)
+- Import common audio formats including MP3, M4A, FLAC, WAV, and OGG.
+- Separate vocal and instrumental stems with selectable engines where supported:
+  - **DSP** — lightweight, model-free option with more limited separation quality.
+  - **MDX-Net** — ONNX-based separation model.
+  - **Demucs / HTDemucs** — higher-quality model with greater compute and memory requirements.
+- Preview vocal and instrumental together with synchronized playback and separate volume faders.
+- Mix stems and export audio as MP3 or WAV where the platform's FFmpeg support is available.
+- Keep projects and exports on the device; core separation can run locally without sending audio to a cloud service.
+- Windows edition includes an **AI Cover Studio** workflow backed by a local AI server, with generation settings and a history of results.
 
-```bash
+## Important model and AI notes
+
+Model weights may have separate licenses and may be too large for Git. Check each model's upstream terms before downloading, redistributing, or bundling it. The repository's model notes explain how to prepare the Demucs ONNX model. AI Cover Studio may require separately downloaded models and a compatible local Python/server environment; see the Windows and ACE-Step setup guides. Generation speed and quality depend on the device, model, and available GPU/RAM.
+
+## Run
+
+Install Flutter, then:
+
+```sh
 flutter pub get
 flutter run
 ```
 
-### macOS desktop (M1/Apple Silicon)
+Windows desktop requires Flutter desktop support and Visual Studio 2022 Build Tools with **Desktop development with C++** and the Windows SDK:
 
-Bitta kod baza macOS'da ham ishlaydi. Talablar:
+```powershell
+flutter run -d windows
+flutter build windows --release
+```
 
-```bash
-brew install cmake   # flutter_soloud native build uchun
+macOS desktop (Apple Silicon notes and CMake requirements may apply):
+
+```sh
+brew install cmake
 flutter run -d macos
-# yoki: flutter build macos --release
 ```
 
-Desktop'da ajratish telefondan ancha tez. Sandbox uchun fayl o'qish
-entitlement'lari (`com.apple.security.files.user-selected.read-write`)
-qo'shilgan.
+For model export, local AI server setup, GPU configuration, and platform-specific requirements, see [`docs/`](docs/) and [`assets/models/README.md`](assets/models/README.md).
 
-### Modelni qo'shish (majburiy — ajratish uchun)
+## Tech
 
-`htdemucs.onnx` katta bo'lgani uchun repo'ga kiritilmaydi. O'zingiz yarating:
+Flutter · Dart · ONNX Runtime · `flutter_soloud` · FFmpeg · `file_picker`
 
-```bash
-pip install demucs torch onnx
-python tool/export_demucs_onnx.py --out assets/models/htdemucs.onnx
-```
+## Contributing
 
-Keyin skript chiqargan `segmentSamples` ni `assets/models/htdemucs.json`
-bilan solishtiring. Tafsilotlar: `assets/models/README.md`.
+Bug reports and pull requests are welcome. Include your OS, device/GPU, model and version, input format, and steps to reproduce. Do not upload copyrighted audio or private recordings without permission.
 
-> Model joylanmaguncha pleyer, faderlar va saqlash tayyor stemlar bilan
-> ishlayveradi; faqat yangi ajratish "Model topilmadi" deydi.
+## License
 
-## Eslatmalar (offline AI ning narxi)
-
-- Qurilmada ajratish sekin (~1–5 daqiqa/qo'shiq) va RAM talab qiladi.
-- Natija saqlanadi — qayta o'ynatish/saqlash tez ishlaydi.
-- ONNX eksportida `torch.stft/istft` muammo bo'lsa — `assets/models/README.md`
-  dagi muqobillarni ko'ring (onnxruntime-extensions yoki demucs.onnx).
-
-## Texnologiyalar
-
-Flutter • flutter_soloud • onnxruntime • ffmpeg_kit_flutter_new •
-file_picker • path_provider • permission_handler
-# vocal_separator
+No project license has been selected yet. Third-party model weights and dependencies have their own terms. Add a project `LICENSE` and document each model's license before publishing the repository as open source or redistributing model files.

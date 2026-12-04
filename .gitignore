@@ -47,3 +47,7 @@ app.*.map.json
 # ACE-Step (instrumental generatsiya server) - klonlangan repo + model checkpoint'lar
 # GB'larcha bo'lgani uchun git'ga kiritilmaydi. bash tool/setup_acestep.sh bilan tiklanadi.
 /tool/acestep/
+
+/tool/runtime/
+
+/output/
